@@ -1,4 +1,4 @@
-import json, math, shutil, subprocess
+import json, math, platform, shutil, subprocess
 import numpy as np
 import pytest
 from jsonschema import Draft202012Validator
@@ -128,8 +128,29 @@ def test_build_is_byte_reproducible(art):
     build.CHECKS.clear(); build.FAILURES.clear()
     from pipelines.common import write_artifact
     write_artifact("m02_sampling", build.m02()); write_artifact("m03_montecarlo", build.m03())
-    assert {p.name: p.read_bytes() for p in PUBLIC.glob("m0[2-3]*.json")}["m02_sampling.json"] == before["m02_sampling.json"]
-    assert (PUBLIC / "m03_montecarlo.json").read_bytes() == before["m03_montecarlo.json"]
+    for name in ("m02_sampling.json", "m03_montecarlo.json"):
+        assert _reproduced((PUBLIC / name).read_bytes(), before[name]), name
+
+
+def _close(a, b):
+    if isinstance(a, float) or isinstance(b, float):
+        return isinstance(a, (int, float)) and isinstance(b, (int, float)) and math.isclose(a, b, rel_tol=1e-12, abs_tol=1e-15)
+    if isinstance(a, dict):
+        return isinstance(b, dict) and a.keys() == b.keys() and all(_close(a[k], b[k]) for k in a)
+    if isinstance(a, list):
+        return isinstance(b, list) and len(a) == len(b) and all(_close(x, y) for x, y in zip(a, b))
+    return a == b
+
+
+def _reproduced(new: bytes, old: bytes) -> bool:
+    """Byte-identical on macOS arm64, where the published artifacts are built. Elsewhere the C math library
+    can round the last digit of a float differently, so integers and strings must match exactly and floats
+    to 12 significant digits."""
+    if new == old:
+        return True
+    if (platform.system(), platform.machine()) == ("Darwin", "arm64"):
+        return False
+    return _close(json.loads(new), json.loads(old))
 
 
 def test_dr_decisions_crn_and_paths(art):
