@@ -159,7 +159,8 @@ html[data-motion="off"] .hero-title { top: 110px; }
 .scene-foot[data-foot] { color: #fff; background: rgb(0 0 0 / 0.92); }
 @media (max-width: 1023px) {
   .scene-col { background: linear-gradient(to bottom, rgb(0 0 0 / 0.9), rgb(0 0 0 / 0.86)); }
-  .scene-foot[data-foot] { bottom: 56px; max-height: 30px; }
+  /* two lines fit above the pill: end them with an ellipsis instead of a hard cut that reads as text under the nav (full text: S08) */
+  .scene-foot[data-foot] { bottom: 56px; max-height: 30px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
   .scene-learning .visual { top: 44dvh; bottom: 40dvh; }
 }
 @media (max-width: 767px) { .scene-foot[data-foot] { bottom: 56px; } .scene-lower { bottom: 100px; } .scene-learning .visual { top: 46dvh; } }
@@ -182,4 +183,4 @@ html[data-motion="off"] .hero-title { top: 110px; }
 @media (max-width: 767px) { .visual, .scene-learning .visual { bottom: 48dvh; } }
 .cf-cards { display: flex; }
 .s08-foot { background: #000; }
-.s08-foot .scene-foot[data-foot] { position: static; background: none; max-height: none; }
+.s08-foot .scene-foot[data-foot] { position: static; background: none; max-height: none; display: block; -webkit-line-clamp: none; }
